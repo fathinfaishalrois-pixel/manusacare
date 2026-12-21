@@ -249,7 +249,7 @@ The application configuration and PHPUnit setup include SQLite support. To use a
    **PowerShell**
 
        New-Item -ItemType Directory -Force database
-       New-Item -ItemType File -Force database\database.sqlite
+       if (-not (Test-Path database\database.sqlite)) { New-Item -ItemType File database\database.sqlite }
 
    **Linux/macOS**
 

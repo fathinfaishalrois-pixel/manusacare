@@ -1,5 +1,7 @@
 # MANUSACARE
 
+[English](#manusacare) | [Bahasa Indonesia](#manusacare--dokumentasi-bahasa-indonesia)
+
 **Building a Better School Together**
 
 MANUSACARE is a web-based school facility reporting and maintenance workflow application. It helps school community members submit facility reports, lets administrators review and assign verified reports, and gives assigned officers a place to record repair progress and completion evidence.
@@ -470,3 +472,477 @@ The composer.json metadata declares the project as **MIT** licensed. A separate 
 ## Acknowledgements
 
 MANUSACARE is built on the Laravel ecosystem and uses the packages declared in composer.json and package.json, including Laravel, Vite, Tailwind CSS, GSAP, Motion, and Lenis.
+
+---
+
+# MANUSACARE — Dokumentasi Bahasa Indonesia
+
+**Membangun Sekolah yang Lebih Baik Bersama**
+
+Bagian ini merupakan terjemahan Bahasa Indonesia dari dokumentasi di atas. MANUSACARE adalah aplikasi web untuk pelaporan fasilitas sekolah dan alur pemeliharaan/perbaikan. Anggota komunitas sekolah dapat mengirim laporan, admin meninjau dan menugaskan laporan yang terverifikasi, lalu petugas mencatat progres serta bukti penyelesaian.
+
+> Dokumentasi ini disusun berdasarkan kode sumber yang tersedia di repositori GitHub. Perilaku saat deployment dapat berbeda bergantung pada konfigurasi lokal.
+
+## Daftar Isi
+
+- [Tentang Proyek](#tentang-proyek)
+- [Fitur](#fitur)
+- [Alur Aplikasi](#alur-aplikasi)
+- [Teknologi](#teknologi)
+- [Persyaratan](#persyaratan)
+- [Instalasi](#instalasi)
+- [Konfigurasi Environment](#konfigurasi-environment)
+- [Pengaturan Database](#pengaturan-database)
+- [Menjalankan Aplikasi](#menjalankan-aplikasi)
+- [Panduan Penggunaan](#panduan-penggunaan)
+- [Struktur Proyek](#struktur-proyek)
+- [Pengujian dan Pengembangan](#pengujian-dan-pengembangan)
+- [Keamanan dan Privasi](#keamanan-dan-privasi)
+- [Pemecahan Masalah](#pemecahan-masalah)
+- [Kontribusi](#kontribusi)
+- [Lisensi](#lisensi)
+
+## Tentang Proyek
+
+Masalah fasilitas sekolah dapat sulit dipantau ketika laporan, penugasan, dan pembaruan perbaikan tersebar di berbagai saluran informal. MANUSACARE menyediakan satu alur kerja untuk mencatat masalah dan memantau penanganannya.
+
+Aplikasi memiliki tiga area berdasarkan peran:
+
+- **Pelapor (Reporter):** mendaftar, mengirim laporan fasilitas, melampirkan media pendukung, dan memantau pembaruan laporan.
+- **Petugas (Officer):** melihat laporan yang ditugaskan kepadanya serta mencatat progres dan bukti penyelesaian.
+- **Admin (Administrator):** meninjau laporan, memverifikasi atau menolak pengajuan, menugaskan petugas aktif, mengelola pengguna dan kategori, serta memantau aktivitas laporan.
+
+Halaman publik mencakup Beranda, Tentang, FAQ, dan Kontak.
+
+## Fitur
+
+Fitur berikut tercermin dalam routes, controllers, models, dan views yang diperiksa.
+
+### Pelapor
+
+- Pendaftaran akun publik menggunakan jenis identitas dan nomor identitas.
+- Email, nomor telepon, serta kelas atau jabatan bersifat opsional.
+- Login otomatis setelah pendaftaran berhasil.
+- Membuat dan melihat laporan fasilitas milik sendiri.
+- Memilih kategori laporan, tingkat urgensi, dan lokasi fasilitas.
+- Menambahkan deskripsi, kronologi, tanggal ditemukan, dan catatan tambahan.
+- Melampirkan hingga lima foto dan dua video pada laporan, mengikuti validasi file.
+- Melihat status laporan, informasi petugas yang ditugaskan, dan riwayat progres.
+
+### Petugas
+
+- Dashboard petugas yang dilindungi berdasarkan role.
+- Melihat laporan yang ditugaskan kepada akun petugas yang sedang login.
+- Mencatat catatan progres.
+- Mengubah status laporan dari Diproses menjadi Selesai.
+- Melampirkan foto atau video setelah perbaikan; proses penyelesaian mewajibkan setidaknya satu bukti.
+
+### Admin
+
+- Halaman login admin terpisah dan dashboard yang dilindungi.
+- Melihat ringkasan laporan dan laporan terbaru.
+- Menelusuri dan mencari laporan, termasuk filter status.
+- Memverifikasi atau menolak laporan yang dikirim.
+- Menugaskan laporan terverifikasi kepada petugas aktif.
+- Melihat rekomendasi beban kerja petugas. Rekomendasi hanya sebagai pertimbangan dan tidak menghalangi penugasan.
+- Memperbarui informasi tahap perbaikan.
+- Mengelola akun pengguna dan menetapkan role pelapor/petugas.
+- Mengelola kategori laporan.
+- Menghapus laporan melalui langkah konfirmasi.
+
+### Halaman Publik
+
+- Beranda
+- Tentang
+- FAQ
+- Kontak
+
+**Catatan cakupan:** Daftar ini menjelaskan fungsi yang ditemukan pada kode sumber yang diperiksa. Daftar ini bukan klaim bahwa seluruh alur telah diuji secara independen pada setiap lingkungan deployment.
+
+## Alur Aplikasi
+
+1. Pelapor membuat akun dan login.
+2. Pelapor mengirim laporan fasilitas beserta lokasi, deskripsi, urgensi, dan media opsional.
+3. Laporan masuk ke status Dikirim.
+4. Admin meninjau laporan, lalu menolak atau memverifikasinya.
+5. Laporan yang terverifikasi menunggu admin menugaskan petugas aktif.
+6. Setelah ditugaskan, laporan masuk ke status Diproses.
+7. Petugas yang ditugaskan mencatat pembaruan progres dan mengirim bukti penyelesaian ketika pekerjaan selesai.
+8. Pelapor dapat melihat status dan riwayat pembaruan laporan.
+
+Status utama yang digunakan aplikasi:
+
+| Status | Arti |
+| --- | --- |
+| dikirim | Laporan dikirim; menunggu pemeriksaan atau penugasan admin |
+| diproses | Laporan sudah ditugaskan dan sedang ditangani |
+| selesai | Pekerjaan telah selesai |
+| ditolak | Laporan ditolak |
+
+## Teknologi
+
+| Area | Teknologi |
+| --- | --- |
+| Backend | PHP 8.3+ |
+| Framework | Laravel 13 |
+| Database | MySQL (default pada .env.example) atau SQLite (didukung konfigurasi aplikasi dan pengujian) |
+| Frontend | Blade templates, CSS, dan JavaScript |
+| Asset tooling | Vite 8, Laravel Vite Plugin, Tailwind CSS 4 |
+| UI dan animasi | GSAP, Motion, Lenis |
+| Pengujian | PHPUnit 12 melalui Laravel test runner |
+| Pengembangan lokal | Composer, Node.js/npm; Laragon dapat digunakan di Windows |
+
+Versi mengikuti manifest dependensi jika dicantumkan. Persyaratan PHP adalah ^8.3, Laravel ^13.0, dan PHPUnit ^12.0.
+
+## Persyaratan
+
+Pasang kebutuhan berikut sebelum menyiapkan proyek:
+
+- PHP 8.3 atau lebih baru, beserta ekstensi PHP yang diperlukan Laravel dan driver database pilihan.
+- Composer.
+- MySQL atau SQLite beserta ekstensi PHP PDO yang sesuai.
+- Node.js dan npm untuk memasang serta membangun aset frontend.
+- Git jika ingin melakukan clone repositori.
+- Browser web.
+
+Untuk pengembangan Windows, Laragon dapat menyediakan PHP, MySQL, dan terminal lokal. Pastikan versi PHP yang dipilih di Laragon sama dengan PHP yang digunakan terminal.
+
+## Instalasi
+
+### Windows dengan Laragon
+
+Perintah berikut menggunakan sintaks PowerShell dan mengasumsikan folder proyek berada di C:\laragon\www\manusacare. Sesuaikan path jika instalasi Laragon menggunakan direktori lain.
+
+1. Jalankan Laragon dan pastikan web server serta layanan database tersedia.
+2. Clone repositori atau letakkan source proyek di direktori www Laragon:
+
+       cd C:\laragon\www
+       git clone https://github.com/fathinfaishalrois-pixel/manusacare.git
+       cd manusacare
+
+   Jika mengunduh source sebagai arsip, ekstrak lalu masuk ke direktori yang berisi file artisan.
+
+3. Pasang dependensi PHP:
+
+       composer install
+
+4. Buat file environment lokal dan application key:
+
+       Copy-Item .env.example .env
+       php artisan key:generate
+
+5. Konfigurasikan database mengikuti bagian Pengaturan Database.
+6. Pasang dependensi JavaScript dan build aset frontend:
+
+       npm install
+       npm run build
+
+7. Jalankan migrasi database dan seeder awal untuk role, permission, akun admin, serta kategori:
+
+       php artisan migrate --seed
+
+8. Bersihkan cache konfigurasi Laravel jika pengaturan environment diubah:
+
+       php artisan optimize:clear
+
+### Linux dan macOS
+
+1. Pasang PHP 8.3+, Composer, Node.js/npm, serta MySQL atau SQLite.
+2. Clone repositori:
+
+       git clone https://github.com/fathinfaishalrois-pixel/manusacare.git
+       cd manusacare
+
+3. Pasang dependensi dan siapkan environment:
+
+       composer install
+       cp .env.example .env
+       php artisan key:generate
+
+4. Konfigurasikan database seperti dijelaskan di bawah.
+5. Pasang dan build aset frontend:
+
+       npm install
+       npm run build
+
+6. Inisialisasi database:
+
+       php artisan migrate --seed
+       php artisan optimize:clear
+
+## Konfigurasi Environment
+
+File .env.example pada repositori menggunakan MySQL sebagai konfigurasi default dan memuat pengaturan penting berikut:
+
+| Variabel | Kegunaan |
+| --- | --- |
+| APP_NAME | Nama aplikasi |
+| APP_ENV | Lingkungan aplikasi, misalnya local atau production |
+| APP_KEY | Kunci enkripsi Laravel; buat dengan Artisan |
+| APP_DEBUG | Mengaktifkan detail error; nonaktifkan di production |
+| APP_URL | Alamat dasar aplikasi |
+| DB_CONNECTION | Driver database, misalnya mysql atau sqlite |
+| DB_HOST, DB_PORT | Host dan port MySQL |
+| DB_DATABASE | Nama database MySQL atau path file SQLite |
+| DB_USERNAME, DB_PASSWORD | Kredensial MySQL |
+| SESSION_DRIVER | Driver penyimpanan session |
+| CACHE_STORE | Driver cache |
+| QUEUE_CONNECTION | Koneksi queue |
+| FILESYSTEM_DISK | Disk filesystem default |
+| MAIL_MAILER | Transport email |
+
+Jangan pernah commit file .env asli. Simpan kredensial production dan application key di luar source control.
+
+## Pengaturan Database
+
+### MySQL (konfigurasi default)
+
+1. Jalankan MySQL melalui Laragon atau layanan MySQL lokal.
+2. Buat database:
+
+       CREATE DATABASE manusacare
+         CHARACTER SET utf8mb4
+         COLLATE utf8mb4_unicode_ci;
+
+3. Atur nilai MySQL di file .env:
+
+       DB_CONNECTION=mysql
+       DB_HOST=127.0.0.1
+       DB_PORT=3306
+       DB_DATABASE=manusacare
+       DB_USERNAME=root
+       DB_PASSWORD=
+
+   Gunakan username dan password sesuai instalasi MySQL milik sendiri. Nilai di atas mengikuti default lokal pada template environment repositori, bukan rekomendasi kredensial production.
+
+### SQLite (alternatif)
+
+Konfigurasi aplikasi dan PHPUnit mendukung SQLite. Untuk menggunakan database SQLite lokal:
+
+1. Buat direktori database jika belum tersedia.
+2. Buat file database kosong.
+
+   **PowerShell**
+
+       New-Item -ItemType Directory -Force database
+       if (-not (Test-Path database\database.sqlite)) { New-Item -ItemType File database\database.sqlite }
+
+   **Linux/macOS**
+
+       mkdir -p database
+       touch database/database.sqlite
+
+3. Atur .env menggunakan path absolut file tersebut. Contoh Windows:
+
+       DB_CONNECTION=sqlite
+       DB_DATABASE=C:/laragon/www/manusacare/database/database.sqlite
+
+   Untuk Linux/macOS, gunakan path absolut yang sesuai dengan komputer masing-masing.
+
+4. Bersihkan cache konfigurasi dan jalankan migrasi:
+
+       php artisan optimize:clear
+       php artisan migrate --seed
+
+### Perintah Migrasi dan Seeder
+
+- Menjalankan migrasi yang belum diterapkan: php artisan migrate
+- Menjalankan seeder: php artisan db:seed
+- Migrasi dan seeder sekaligus: php artisan migrate --seed
+- Memeriksa status migrasi: php artisan migrate:status
+
+**Keamanan data:** php artisan migrate:fresh akan menghapus seluruh tabel sebelum membuatnya kembali. Jangan gunakan pada database yang berisi data penting. Cadangkan database sebelum menjalankan operasi database yang bersifat destruktif.
+
+Database seeder membuat data awal role dan permission, akun admin, serta kategori laporan. Anggap kredensial hasil seeder hanya untuk pengembangan dan ubah sebelum deployment non-lokal.
+
+## Menjalankan Aplikasi
+
+Untuk pengembangan lokal, buka dua terminal dari root proyek.
+
+**Terminal 1 — Laravel:**
+
+    php artisan serve
+
+Alamat lokal default adalah http://127.0.0.1:8000.
+
+**Terminal 2 — Vite development server (opsional saat mengedit aset frontend):**
+
+    npm run dev
+
+Jika aset frontend sudah dibuild, jalankan npm run build lalu layani aplikasi Laravel seperti biasa.
+
+## Panduan Penggunaan
+
+### Pelapor
+
+1. Buka halaman pendaftaran di /daftar.
+2. Daftar menggunakan nama, jenis identitas, nomor identitas, dan password. Email serta nomor telepon opsional pada formulir pendaftaran.
+3. Login dan buka dashboard pelapor.
+4. Buat laporan dan isi detail masalah serta lokasi fasilitas.
+5. Lampirkan foto atau video yang didukung jika tersedia.
+6. Buka laporan untuk memantau status dan riwayat progres.
+
+### Petugas
+
+1. Login menggunakan akun dengan role petugas.
+2. Buka dashboard petugas di /petugas/dashboard.
+3. Pilih laporan yang ditugaskan kepada akun tersebut.
+4. Tambahkan catatan progres dan perbarui status.
+5. Saat menyelesaikan laporan, lampirkan setidaknya satu foto atau video setelah perbaikan sebagai bukti.
+
+### Admin
+
+1. Buka halaman login admin di /admin/login.
+2. Buka dashboard admin di /admin/dashboard.
+3. Tinjau laporan yang dikirim dan buka laporan untuk memeriksa detailnya.
+4. Verifikasi atau tolak laporan.
+5. Tugaskan laporan yang terverifikasi kepada petugas aktif.
+6. Pantau progres laporan, kelola pengguna, dan atur kategori laporan.
+
+Akses ke route setiap role dilindungi oleh autentikasi dan middleware role.
+
+## Struktur Proyek
+
+Direktori dan file penting:
+
+    manusacare/
+    ├── app/
+    │   ├── Enums/              # Enum domain, termasuk status laporan
+    │   ├── Http/Controllers/   # Controller autentikasi dan tiap role
+    │   ├── Models/             # Model Eloquent dan relasi
+    │   ├── Services/           # Alur laporan dan rekomendasi petugas
+    │   └── Support/            # Utilitas input dan domain bersama
+    ├── bootstrap/              # Bootstrap aplikasi Laravel
+    ├── config/                 # Konfigurasi framework dan aplikasi
+    ├── database/
+    │   ├── factories/          # Factory model
+    │   ├── migrations/         # Migrasi skema database
+    │   └── seeders/            # Role, permission, admin, dan kategori awal
+    ├── public/                 # Entry point publik dan aset hasil build
+    ├── resources/
+    │   ├── css/                # Stylesheet
+    │   ├── js/                 # JavaScript frontend
+    │   └── views/              # Template Blade
+    ├── routes/
+    │   ├── console.php         # Console routes
+    │   └── web.php             # Route publik dan terautentikasi
+    ├── storage/                # Log, cache, dan file lokal yang diunggah
+    ├── tests/
+    │   ├── Feature/            # Feature tests
+    │   └── Unit/               # Unit tests
+    ├── artisan                 # Entry point command-line Laravel
+    ├── composer.json           # Dependensi PHP dan script Composer
+    ├── package.json            # Dependensi JavaScript dan script npm
+    ├── phpunit.xml             # Konfigurasi PHPUnit
+    └── vite.config.js          # Konfigurasi Vite dan aset Laravel
+
+## Pengujian dan Pengembangan
+
+Jalankan seluruh automated test dengan:
+
+    php artisan test
+
+Atau gunakan script Composer:
+
+    composer test
+
+Script pengujian Composer membersihkan konfigurasi Laravel sebelum menjalankan test suite. PHPUnit dikonfigurasi menggunakan SQLite in-memory, driver cache/session array, dan queue sinkron untuk pengujian.
+
+Perintah pengembangan yang berguna:
+
+| Perintah | Kegunaan |
+| --- | --- |
+| php artisan route:list | Melihat route yang terdaftar |
+| php artisan migrate:status | Memeriksa status migrasi |
+| php artisan optimize:clear | Membersihkan cache bootstrap/konfigurasi Laravel |
+| npm run dev | Menjalankan Vite dalam mode pengembangan |
+| npm run build | Build aset frontend |
+| ./vendor/bin/pint | Menerapkan format Laravel Pint |
+
+Jalankan perintah dari direktori yang berisi file artisan.
+
+## Keamanan dan Privasi
+
+- Jangan masukkan .env, application key, kredensial database, atau pengaturan deployment privat ke Git.
+- Atur APP_DEBUG=false di production.
+- Gunakan HTTPS serta kredensial yang kuat dan unik pada lingkungan deployment.
+- Perbarui PHP, paket Composer, paket Node, dan server database secara berkala.
+- Gunakan kredensial database dengan hak akses minimum, bukan default pengembangan.
+- Batasi akses ke akun admin dan petugas.
+- File laporan divalidasi berdasarkan tipe file dan batas ukuran yang diizinkan pada alur laporan.
+- Simpan media laporan menggunakan disk storage privat/lokal yang dikonfigurasi dan hindari membuka path storage secara langsung.
+- Cadangkan database dan media yang diunggah secara berkala serta uji prosedur pemulihannya.
+
+## Pemecahan Masalah
+
+### php artisan tidak dapat membuka file input
+
+Terminal tidak berada di root proyek Laravel. Pindah ke folder yang berisi artisan:
+
+    cd C:\laragon\www\manusacare
+
+### File database SQLite tidak ditemukan
+
+Periksa path DB_DATABASE yang tepat di .env. Buat file SQLite jika belum ada, pastikan path mengarah ke folder proyek yang sedang digunakan, lalu jalankan:
+
+    php artisan optimize:clear
+    php artisan migrate
+
+Jangan sampai tidak sengaja membuat file database kedua di folder proyek yang berbeda.
+
+### Koneksi database atau tabel tidak ditemukan
+
+- Pastikan layanan database yang dipilih sedang berjalan.
+- Periksa DB_CONNECTION dan nilai database lainnya di .env.
+- Jalankan php artisan optimize:clear setelah mengubah nilai environment.
+- Jalankan php artisan migrate:status dan terapkan migrasi yang tertunda dengan php artisan migrate.
+
+### Aset frontend hilang atau belum diperbarui
+
+Pasang dependensi dan build ulang aset:
+
+    npm install
+    npm run build
+
+Selama pengembangan frontend aktif, gunakan npm run dev.
+
+### Composer melaporkan versi PHP atau ekstensi tidak cocok
+
+Periksa executable PHP yang aktif di terminal:
+
+    php -v
+    php --ini
+    composer check-platform-reqs
+
+Di Laragon, pilih versi PHP yang memenuhi persyaratan PHP 8.3+ proyek dan aktifkan ekstensi yang dibutuhkan Laravel serta driver database yang digunakan.
+
+### Perubahan .env tidak diterapkan
+
+Bersihkan cache konfigurasi:
+
+    php artisan optimize:clear
+
+### Pendaftaran atau pengiriman laporan gagal
+
+Periksa pesan validasi dari aplikasi, pastikan kolom wajib telah diisi, dan pastikan migrasi database sudah terbaru. Untuk unggahan media, periksa format yang diterima dan batas ukuran setiap file pada formulir serta validasi controller.
+
+## Kontribusi
+
+Kontribusi sangat dipersilakan. Sebelum mengirim perubahan:
+
+1. Buat issue yang menjelaskan bug atau usulan peningkatan.
+2. Buat branch khusus untuk perubahan tersebut.
+3. Batasi cakupan perubahan dan jangan commit konfigurasi lokal atau data pengguna.
+4. Jalankan automated test yang relevan.
+5. Build aset frontend jika mengubah CSS atau JavaScript.
+6. Ajukan pull request dengan ringkasan dan catatan pengujian yang jelas.
+
+Jangan sertakan laporan pengguna asli, informasi pribadi, bukti unggahan, file .env, atau kredensial di issue dan pull request.
+
+## Lisensi
+
+Metadata composer.json menyatakan proyek menggunakan lisensi **MIT**. Saat README ini disiapkan, file LICENSE terpisah tidak ditemukan pada repositori yang diperiksa. Konfirmasikan teks lisensi yang dimaksud kepada pemilik proyek sebelum mendistribusikan ulang proyek.
+
+## Apresiasi
+
+MANUSACARE dibangun menggunakan ekosistem Laravel dan paket yang tercantum di composer.json serta package.json, termasuk Laravel, Vite, Tailwind CSS, GSAP, Motion, dan Lenis.
